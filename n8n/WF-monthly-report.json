@@ -1,0 +1,41 @@
+{
+  "name": "K-Era WF-Monthly Report (1st of month)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": { "interval": [ { "field": "months", "triggerAtDayOfMonth": 1, "triggerAtHour": 7 } ] }
+      },
+      "id": "a1b2c3d4-0003-4003-8003-000000000001",
+      "name": "Monthly 1st 07:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.APP_URL }}/api/cron/report",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "x-webhook-secret", "value": "={{ $env.APP_WEBHOOK_SECRET }}" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0003-4003-8003-000000000002",
+      "name": "Call app — report",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [520, 300]
+    }
+  ],
+  "connections": {
+    "Monthly 1st 07:00": {
+      "main": [ [ { "node": "Call app — report", "type": "main", "index": 0 } ] ]
+    }
+  },
+  "active": false,
+  "settings": {},
+  "pinData": {}
+}

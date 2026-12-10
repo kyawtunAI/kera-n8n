@@ -1,36 +1,102 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# K-Era N8N — Subscription & Expense Automation (SaaS)
 
-## Getting Started
+A multi-tenant web app where each user signs up, tracks their company's SaaS / cloud /
+AI-API subscriptions, and gets automated **budget**, **renewal** and **monthly report**
+alerts via **Telegram** and **email** — powered by an **n8n** automation engine behind a
+Next.js backend.
 
-First, run the development server:
+> This is the multi-user SaaS evolution of the single-tenant *K-Era SubscriptionSpendAI*
+> n8n portfolio project. The n8n workflows remain the automation engine; a Next.js backend
+> adds authentication, per-user data isolation and a settings UI in front.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Architecture
+
+```
+Browser ──▶ Next.js app (auth, dashboard, settings)  ──▶  Neon Postgres
+                        │  (secret-signed webhooks)          ▲
+                        ▼                                    │
+                  n8n automation engine  ───────────────────┘
+             (budget / renewal / monthly report jobs)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- **Frontend + backend:** Next.js 16 (App Router) + Tailwind v4
+- **Database:** Neon Postgres via Prisma 7 (pg driver adapter)
+- **Auth:** email + password, bcrypt-hashed, signed-JWT session in an httpOnly cookie
+- **Email alerts:** Resend (app sends to each user's chosen address)
+- **Telegram alerts:** each user's own bot (token stored encrypted at rest)
+- **Automation:** n8n (scheduled + event-driven workflows) — added in a later phase
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Build status
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Phase | Scope | Status |
+|------|-------|--------|
+| 1 | Scaffold, Prisma schema, auth (signup/login/logout), protected dashboard shell | ✅ done |
+| 2 | Per-user subscriptions & departments CRUD + live dashboard | ✅ done |
+| 3 | Settings page (Telegram + email alert prefs, encrypted token) | ✅ done |
+| 4 | n8n integration (secured cron endpoints, scheduled alert workflows) | ✅ done |
+| 5 | Deploy (Vercel + Neon + n8n host) | ⬜ next |
 
-## Learn More
+## Automation (n8n)
 
-To learn more about Next.js, take a look at the following resources:
+n8n runs the scheduled jobs by calling the app's **secret-protected cron endpoints**
+(the app owns the data, decryption and sending logic — n8n just triggers on schedule).
+See [`n8n/README.md`](n8n/README.md) for import & setup.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Endpoint | Schedule | Purpose |
+|----------|----------|---------|
+| `POST /api/cron/budget` | daily | alert users whose department spend ≥ 70% of budget |
+| `POST /api/cron/renewals` | daily | alert on subs renewing in 30 / 7 / 1 days or expired (once per bucket) |
+| `POST /api/cron/report` | monthly | snapshot spend + send a monthly report |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Each requires the `x-webhook-secret` header (= `N8N_WEBHOOK_SECRET`). Alerts go to each
+user's Telegram (own bot) and email (Resend), honouring their Settings toggles.
 
-## Deploy on Vercel
+## Setup
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### 1. Create a Neon database
+1. Sign up at **https://neon.tech** → create a project.
+2. Open **Connect** and copy the connection string. Use the **direct** (non-pooled)
+   string for local dev — it works for schema push and the app.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### 2. Configure environment
+```bash
+cp .env.example .env
+```
+Then edit `.env` and paste your Neon string into `DATABASE_URL`. `AUTH_SECRET` and
+`ENCRYPTION_KEY` are already generated for you. (Resend / n8n values come in later phases.)
+
+### 3. Push the schema to Neon
+```bash
+npx prisma db push
+```
+This creates all tables. (Optional: `npx prisma studio` to browse data.)
+
+### 4. Run the app
+```bash
+npm run dev
+```
+Open **http://localhost:3000** → you'll land on the login page. Click **Create an
+account**, sign up, and you're in the dashboard.
+
+## Project structure
+```
+prisma/schema.prisma      # data model (users, subscriptions, departments, histories)
+prisma.config.ts          # Prisma 7 config (connection URL)
+src/lib/prisma.ts         # Prisma client (pg adapter, singleton)
+src/lib/auth.ts           # sessions: hash/verify password, sign/read JWT cookie
+src/lib/crypto.ts         # AES-256-GCM for encrypting stored secrets
+src/lib/validation.ts     # zod input schemas
+src/app/api/auth/*        # signup / login / logout route handlers
+src/app/(auth)/*          # login & signup pages
+src/app/dashboard/*       # protected dashboard + settings (auth-gated layout)
+src/components/*          # AuthForm, LogoutButton
+```
+
+## Scripts
+```bash
+npm run dev      # dev server
+npm run build    # production build
+npm start        # run the production build
+npx prisma db push   # sync schema → database
+npx prisma studio    # visual data browser
+```
