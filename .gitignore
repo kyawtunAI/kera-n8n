@@ -37,6 +37,17 @@ yarn-error.log*
 # vercel
 .vercel
 
+# local dev tooling (kept local, not in public repo)
+/.claude
+
+# create-next-app boilerplate (unused, kept local only)
+/AGENTS.md
+/public/file.svg
+/public/globe.svg
+/public/next.svg
+/public/vercel.svg
+/public/window.svg
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
