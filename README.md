@@ -1,102 +1,207 @@
 # K-Era N8N — Subscription & Expense Automation (SaaS)
 
-A multi-tenant web app where each user signs up, tracks their company's SaaS / cloud /
-AI-API subscriptions, and gets automated **budget**, **renewal** and **monthly report**
-alerts via **Telegram** and **email** — powered by an **n8n** automation engine behind a
-Next.js backend.
+A multi-tenant web app where each user signs up, tracks their company's **SaaS / cloud /
+AI-API subscriptions**, and receives automated **budget**, **renewal**, **monthly-report**
+and **registration** alerts over **Telegram** and **email** — powered by an **n8n**
+automation engine behind a **Next.js** backend.
 
-> This is the multi-user SaaS evolution of the single-tenant *K-Era SubscriptionSpendAI*
-> n8n portfolio project. The n8n workflows remain the automation engine; a Next.js backend
-> adds authentication, per-user data isolation and a settings UI in front.
+<p>
+  <a href="https://kera-n8n.vercel.app"><img alt="Live demo" src="https://img.shields.io/badge/Live_demo-kera--n8n.vercel.app-0070f3?style=for-the-badge"></a>
+</p>
 
-## Architecture
+![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs)
+![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white)
+![Prisma](https://img.shields.io/badge/Prisma-7-2d3748?logo=prisma&logoColor=white)
+![Neon](https://img.shields.io/badge/Neon-Postgres-00e599?logo=postgresql&logoColor=white)
+![n8n](https://img.shields.io/badge/n8n-automation-ea4b71?logo=n8n&logoColor=white)
+![Vercel](https://img.shields.io/badge/Vercel-deployed-black?logo=vercel)
+![Railway](https://img.shields.io/badge/Railway-n8n_host-0b0d0e?logo=railway&logoColor=white)
+
+> **🔗 Live:** <https://kera-n8n.vercel.app> · Status: **in production** (Vercel + Neon + n8n on Railway)
+
+---
+
+## ✨ What it does
+
+Teams waste money on forgotten subscriptions and surprise renewals. K-Era N8N centralises
+every subscription and turns the "did anyone cancel that?" problem into **automatic alerts**:
+
+- 🔐 **Multi-tenant auth** — email + password, bcrypt-hashed, signed-JWT session in an httpOnly cookie. Each user's data is fully isolated.
+- 📊 **Live dashboard** — monthly & annualised spend, spend by department and category, active subscriptions, upcoming renewals.
+- 🧾 **Subscriptions & departments CRUD** — track provider, plan, billing cycle, cost, renewal date, owner and department budgets.
+- 🔔 **Four automated alerts** (Telegram + email) — see the table below.
+- 🔒 **Secrets encrypted at rest** — each user's Telegram bot token is stored with AES-256-GCM.
+- 🤖 **n8n automation engine** — scheduled jobs call the app's **secret-protected** cron endpoints; the app owns all data, decryption and sending logic.
+
+---
+
+## 🔔 The alerts
+
+| Alert | Fires from | When | Channel |
+|-------|-----------|------|---------|
+| 💰 **Budget check** | n8n (schedule) | daily 08:00 | Telegram + email |
+| 🔁 **Renewal check** | n8n (schedule) | daily 09:00 — subs renewing in 30 / 7 / 1 days, or expired (once per bucket) | Telegram + email |
+| 📊 **Monthly report** | n8n (schedule) | 1st of month 07:00 — spend snapshot + MoM change | Telegram + email |
+| 🆕 **Registration** | the app backend | **instantly** when a subscription is added | Telegram |
+
+> The three scheduled alerts are triggered by **n8n**; the registration alert fires
+> **directly from the backend** the moment a subscription is saved — no n8n involved.
+
+---
+
+## 🏗️ Architecture
 
 ```
-Browser ──▶ Next.js app (auth, dashboard, settings)  ──▶  Neon Postgres
-                        │  (secret-signed webhooks)          ▲
-                        ▼                                    │
-                  n8n automation engine  ───────────────────┘
-             (budget / renewal / monthly report jobs)
+                          ┌───────────────────────────────┐
+           sign up /      │     Next.js app  (Vercel)      │──▶ 📱 Telegram (user's own bot)
+  👤 ──────▶ dashboard ──▶│  auth · dashboard · settings   │
+           add subs       │  REST API · cron endpoints     │──▶ 📧 Email (Resend)
+                          └───────────────┬───────────────┘
+                                          │ Prisma
+                                          ▼
+                                 🐘  Neon Postgres
+                               (app data in `public`,
+                                n8n data in `n8n` schema)
+                                          ▲
+                      x-webhook-secret    │  POST /api/cron/{budget,renewals,report}
+                                          │
+                          ┌───────────────┴───────────────┐
+                          │    n8n automation (Railway)    │
+                          │  budget · renewal · report     │
+                          │     (schedule triggers)        │
+                          └───────────────────────────────┘
 ```
 
-- **Frontend + backend:** Next.js 16 (App Router) + Tailwind v4
-- **Database:** Neon Postgres via Prisma 7 (pg driver adapter)
-- **Auth:** email + password, bcrypt-hashed, signed-JWT session in an httpOnly cookie
-- **Email alerts:** Resend (app sends to each user's chosen address)
-- **Telegram alerts:** each user's own bot (token stored encrypted at rest)
-- **Automation:** n8n (scheduled + event-driven workflows) — added in a later phase
+**Key design choice:** n8n holds **no business logic** — it is purely the *scheduler*. All
+computation, decryption and message-sending lives in the Next.js backend, reached over
+secret-signed HTTP. A single **Neon** database backs both the app (`public` schema) and n8n
+(`n8n` schema), so persistence costs nothing extra.
 
-## Build status
+---
 
-| Phase | Scope | Status |
-|------|-------|--------|
-| 1 | Scaffold, Prisma schema, auth (signup/login/logout), protected dashboard shell | ✅ done |
-| 2 | Per-user subscriptions & departments CRUD + live dashboard | ✅ done |
-| 3 | Settings page (Telegram + email alert prefs, encrypted token) | ✅ done |
-| 4 | n8n integration (secured cron endpoints, scheduled alert workflows) | ✅ done |
-| 5 | Deploy (Vercel + Neon + n8n host) | ⬜ next |
+## 🧱 Tech stack
 
-## Automation (n8n)
+| Layer | Choice |
+|-------|--------|
+| Frontend + backend | **Next.js 16** (App Router) · **React 19** · **Tailwind v4** |
+| Language | **TypeScript 5** |
+| Database | **Neon Postgres** via **Prisma 7** (pg driver adapter) |
+| Auth | bcrypt + **jose** signed-JWT in httpOnly cookie |
+| Validation | **zod 4** |
+| Email | **Resend** |
+| Telegram | each user's own bot (token AES-256-GCM encrypted) |
+| Automation | **n8n** (self-hosted) |
+| Hosting | app → **Vercel** · n8n → **Railway** · DB → **Neon** |
 
-n8n runs the scheduled jobs by calling the app's **secret-protected cron endpoints**
-(the app owns the data, decryption and sending logic — n8n just triggers on schedule).
-See [`n8n/README.md`](n8n/README.md) for import & setup.
+---
 
-| Endpoint | Schedule | Purpose |
-|----------|----------|---------|
-| `POST /api/cron/budget` | daily | alert users whose department spend ≥ 70% of budget |
-| `POST /api/cron/renewals` | daily | alert on subs renewing in 30 / 7 / 1 days or expired (once per bucket) |
-| `POST /api/cron/report` | monthly | snapshot spend + send a monthly report |
+## 🎬 How it works (example)
 
-Each requires the `x-webhook-secret` header (= `N8N_WEBHOOK_SECRET`). Alerts go to each
-user's Telegram (own bot) and email (Resend), honouring their Settings toggles.
+```
+⏰ 08:00  n8n fires ─▶ POST /api/cron/budget  (x-webhook-secret)
+                         │
+         app verifies secret ─▶ reads spend from Neon
+                         │
+         Marketing is at 85% of its $1,000 budget (≥ 70%)
+                         │
+         ├─▶ 📱 Telegram: "⚠️ Budget alert — 🟠 Marketing: $850/$1,000 (85%)"
+         └─▶ 📧 Email:    same message (if enabled in Settings)
+```
 
-## Setup
+<!-- 📸 Add screenshots to make this shine for your portfolio:
+     1. Drop images in docs/screenshots/ (e.g. dashboard.png, telegram-alert.png)
+     2. Uncomment the block below.
+
+## 📸 Screenshots
+| Dashboard | Telegram alert |
+|-----------|----------------|
+| ![Dashboard](docs/screenshots/dashboard.png) | ![Telegram alert](docs/screenshots/telegram-alert.png) |
+-->
+
+---
+
+## 🚀 Local development
 
 ### 1. Create a Neon database
-1. Sign up at **https://neon.tech** → create a project.
-2. Open **Connect** and copy the connection string. Use the **direct** (non-pooled)
-   string for local dev — it works for schema push and the app.
+Sign up at **<https://neon.tech>** → create a project → open **Connect** and copy the
+connection string. Use the **direct** (non-pooled) string for local dev.
 
 ### 2. Configure environment
 ```bash
 cp .env.example .env
 ```
-Then edit `.env` and paste your Neon string into `DATABASE_URL`. `AUTH_SECRET` and
-`ENCRYPTION_KEY` are already generated for you. (Resend / n8n values come in later phases.)
+Edit `.env`:
+- `DATABASE_URL` — your Neon connection string
+- `AUTH_SECRET`, `ENCRYPTION_KEY` — pre-generated in the example (regenerate for production)
+- `RESEND_API_KEY`, `EMAIL_FROM` — for email alerts (optional locally)
+- `N8N_WEBHOOK_SECRET` — shared secret the cron endpoints require
 
-### 3. Push the schema to Neon
+### 3. Push the schema
 ```bash
 npx prisma db push
 ```
-This creates all tables. (Optional: `npx prisma studio` to browse data.)
 
-### 4. Run the app
+### 4. Run
 ```bash
 npm run dev
 ```
-Open **http://localhost:3000** → you'll land on the login page. Click **Create an
-account**, sign up, and you're in the dashboard.
+Open **<http://localhost:3000>**, click **Create an account**, and you're in the dashboard.
+Add subscriptions, set budgets, and configure Telegram/email in **Settings**.
 
-## Project structure
+---
+
+## ☁️ Deployment
+
+| Piece | Host | Notes |
+|-------|------|-------|
+| Next.js app | **Vercel** | auto-deploys on push to `main`; set the 6 env vars in the Vercel project |
+| Database | **Neon** | one project serves app (`public`) and n8n (`n8n`) via `DB_POSTGRESDB_SCHEMA=n8n` |
+| n8n | **Railway** | single `n8nio/n8n` service, persistence via Neon (no volume) |
+
+n8n needs `N8N_BLOCK_ENV_ACCESS_IN_NODE=false` so workflow HTTP nodes can read
+`$env.APP_URL` / `$env.APP_WEBHOOK_SECRET`. See [`n8n/README.md`](n8n/README.md) for
+workflow import and the full host variable list.
+
+---
+
+## 📁 Project structure
+
 ```
-prisma/schema.prisma      # data model (users, subscriptions, departments, histories)
-prisma.config.ts          # Prisma 7 config (connection URL)
-src/lib/prisma.ts         # Prisma client (pg adapter, singleton)
-src/lib/auth.ts           # sessions: hash/verify password, sign/read JWT cookie
-src/lib/crypto.ts         # AES-256-GCM for encrypting stored secrets
-src/lib/validation.ts     # zod input schemas
-src/app/api/auth/*        # signup / login / logout route handlers
-src/app/(auth)/*          # login & signup pages
-src/app/dashboard/*       # protected dashboard + settings (auth-gated layout)
-src/components/*          # AuthForm, LogoutButton
+prisma/schema.prisma        # data model: users, subscriptions, departments, histories, settings
+src/lib/
+  prisma.ts                 # Prisma client (pg adapter, singleton)
+  auth.ts                   # sessions: hash/verify password, sign/read JWT cookie
+  crypto.ts                 # AES-256-GCM for encrypting stored secrets
+  webhook.ts                # verifies the x-webhook-secret on cron endpoints
+  alerts.ts                 # budget / renewal / monthly-report + registration alert logic
+  notify.ts                 # Telegram API + Resend email senders
+  dashboard.ts              # per-user spend aggregation
+  money.ts · validation.ts · api.ts · serialize.ts   # helpers, zod schemas, DTOs
+src/app/
+  (auth)/*                  # login & signup pages
+  api/auth/*                # signup / login / logout
+  api/subscriptions/*       # subscriptions CRUD (POST also fires the registration alert)
+  api/departments/*         # departments CRUD
+  api/settings/*            # alert preferences + test-telegram / test-email
+  api/cron/{budget,renewals,report}   # secret-protected endpoints n8n calls
+  dashboard/*               # protected dashboard, subscriptions, departments, settings
+src/components/*            # AuthForm, SubscriptionsManager, DepartmentsManager, SettingsManager, LogoutButton
+n8n/*                       # importable workflow JSONs + setup guide
 ```
 
-## Scripts
+---
+
+## 🧰 Scripts
+
 ```bash
-npm run dev      # dev server
-npm run build    # production build
-npm start        # run the production build
+npm run dev          # dev server
+npm run build        # production build
+npm start            # run the production build
 npx prisma db push   # sync schema → database
 npx prisma studio    # visual data browser
 ```
+
+---
+
+<sub>Multi-user SaaS evolution of the single-tenant *K-Era SubscriptionSpendAI* n8n portfolio project.</sub>
