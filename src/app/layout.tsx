@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "K-Era N8N — Subscription & Expense Automation",
+  title: "K-Era SubscriptionAI — Subscription & Expense Automation",
   description:
     "Centralise your company's SaaS, cloud and AI-API spend with automated budget, renewal and reporting alerts.",
 };

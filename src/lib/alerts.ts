@@ -45,7 +45,7 @@ async function deliver(
 function emailWrap(title: string, bodyHtml: string): string {
   return `<div style="font-family:system-ui,-apple-system,sans-serif;max-width:560px">
     <h2 style="margin:0 0 12px">${esc(title)}</h2>${bodyHtml}
-    <p style="margin-top:20px;color:#888;font-size:12px">Sent by K-Era N8N</p></div>`;
+    <p style="margin-top:20px;color:#888;font-size:12px">Sent by K-Era SubscriptionAI</p></div>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -116,7 +116,7 @@ export async function runBudgetCheck() {
 
     const res = await deliver(
       u,
-      "K-Era N8N — Budget alert",
+      "K-Era SubscriptionAI — Budget alert",
       `⚠️ <b>Budget alert</b>\n\n${tgLines}`,
       emailWrap("⚠️ Budget alert", `<ul>${htmlRows}</ul>`)
     );
@@ -177,7 +177,7 @@ export async function runRenewalCheck() {
       const dateStr = rd.toISOString().slice(0, 10);
       const res = await deliver(
         u,
-        `K-Era N8N — ${bucket.label}: ${sub.serviceName}`,
+        `K-Era SubscriptionAI — ${bucket.label}: ${sub.serviceName}`,
         `🔔 <b>${esc(bucket.label)}</b>\n\n<b>${esc(sub.serviceName)}</b>${
           sub.department ? ` · ${esc(sub.department)}` : ""
         }\nRenews: ${dateStr} (${daysUntil < 0 ? "overdue" : `in ${daysUntil} day(s)`})\nCost: ${formatMoney(
@@ -245,7 +245,7 @@ export async function runMonthlyReport() {
 
     const res = await deliver(
       u,
-      `K-Era N8N — Monthly report ${month}`,
+      `K-Era SubscriptionAI — Monthly report ${month}`,
       `📊 <b>Monthly report — ${month}</b>\n\nMonthly spend: <b>${formatMoney(
         data.monthlySpend,
         data.currency

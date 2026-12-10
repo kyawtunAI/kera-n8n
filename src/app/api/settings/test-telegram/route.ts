@@ -19,7 +19,7 @@ export async function POST() {
   const result = await sendTelegram(
     decrypt(s.telegramBotToken),
     s.telegramChatId,
-    "✅ <b>K-Era N8N</b> test message — your Telegram alerts are connected."
+    "✅ <b>K-Era SubscriptionAI</b> test message — your Telegram alerts are connected."
   );
   if (!result.ok) return NextResponse.json({ error: result.error }, { status: 400 });
   return NextResponse.json({ ok: true });

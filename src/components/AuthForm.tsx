@@ -42,7 +42,7 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
     <div className="card w-full max-w-sm p-7">
       <div className="mb-6 text-center">
         <div className="text-xl font-bold tracking-tight">
-          K-Era <span className="text-accent">N8N</span>
+          K-Era <span className="text-accent">SubscriptionAI</span>
         </div>
         <p className="mt-1 text-sm text-muted">
           {isSignup ? "Create your account" : "Welcome back"}

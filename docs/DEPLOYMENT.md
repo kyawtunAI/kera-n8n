@@ -1,4 +1,4 @@
-# Deploying K-Era N8N
+# Deploying K-Era SubscriptionAI
 
 Three pieces go to three places:
 

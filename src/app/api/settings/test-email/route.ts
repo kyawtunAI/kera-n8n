@@ -14,10 +14,10 @@ export async function POST() {
 
   const result = await sendEmail(
     s.alertEmail,
-    "K-Era N8N — test alert",
+    "K-Era SubscriptionAI — test alert",
     `<div style="font-family:system-ui,sans-serif">
        <h2>✅ Your email alerts are connected</h2>
-       <p>This is a test from <b>K-Era N8N</b>. Budget, renewal and monthly report
+       <p>This is a test from <b>K-Era SubscriptionAI</b>. Budget, renewal and monthly report
        emails will arrive at this address.</p>
      </div>`
   );

@@ -1,4 +1,4 @@
-# K-Era N8N — n8n automation layer
+# K-Era SubscriptionAI — n8n automation layer
 
 n8n is the **automation engine**: it runs on a schedule and calls the app's
 secret-protected **cron endpoints**, which do the real work (read Neon per-user,

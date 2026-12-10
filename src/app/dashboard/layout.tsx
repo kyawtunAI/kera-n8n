@@ -16,7 +16,7 @@ export default async function DashboardLayout({
       <header className="border-b border-border bg-surface/50 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-3">
           <Link href="/dashboard" className="text-lg font-bold tracking-tight">
-            K-Era <span className="text-accent">N8N</span>
+            K-Era <span className="text-accent">SubscriptionAI</span>
           </Link>
           <nav className="hidden items-center gap-1 text-sm sm:flex">
             <Link href="/dashboard" className="rounded-lg px-3 py-1.5 text-muted hover:bg-surface-2 hover:text-[var(--text)]">

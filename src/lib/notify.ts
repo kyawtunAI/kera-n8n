@@ -41,7 +41,7 @@ export function emailConfigured(): boolean {
 function emailFrom(): string {
   const from = process.env.EMAIL_FROM ?? "";
   // Fall back to Resend's shared test sender until a real domain is verified.
-  if (!from || from.includes("yourdomain")) return "K-Era N8N <onboarding@resend.dev>";
+  if (!from || from.includes("yourdomain")) return "K-Era SubscriptionAI <onboarding@resend.dev>";
   return from;
 }
 

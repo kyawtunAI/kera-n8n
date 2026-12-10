@@ -1,4 +1,4 @@
-# K-Era N8N — Subscription & Expense Automation (SaaS)
+# K-Era SubscriptionAI — Subscription & Expense Automation (SaaS)
 
 A multi-tenant web app where each user signs up, tracks their company's **SaaS / cloud /
 AI-API subscriptions**, and receives automated **budget**, **renewal**, **monthly-report**
@@ -24,7 +24,7 @@ automation engine behind a **Next.js** backend.
 
 ## ✨ What it does
 
-Teams waste money on forgotten subscriptions and surprise renewals. K-Era N8N centralises
+Teams waste money on forgotten subscriptions and surprise renewals. K-Era SubscriptionAI centralises
 every subscription and turns the "did anyone cancel that?" problem into **automatic alerts**:
 
 - 🔐 **Multi-tenant auth** — email + password, bcrypt-hashed, signed-JWT session in an httpOnly cookie. Each user's data is fully isolated.

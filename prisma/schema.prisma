@@ -1,4 +1,4 @@
-// K-Era N8N — Prisma schema (Neon Postgres)
+// K-Era SubscriptionAI — Prisma schema (Neon Postgres)
 // Multi-tenant: every business row carries a userId so each user only sees their own data.
 
 generator client {
