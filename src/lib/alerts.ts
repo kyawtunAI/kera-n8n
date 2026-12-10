@@ -1,5 +1,5 @@
 import "server-only";
-import type { Prisma } from "@prisma/client";
+import type { Prisma, Subscription } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { decrypt } from "@/lib/crypto";
 import { sendTelegram, sendEmail } from "@/lib/notify";
@@ -46,6 +46,39 @@ function emailWrap(title: string, bodyHtml: string): string {
   return `<div style="font-family:system-ui,-apple-system,sans-serif;max-width:560px">
     <h2 style="margin:0 0 12px">${esc(title)}</h2>${bodyHtml}
     <p style="margin-top:20px;color:#888;font-size:12px">Sent by K-Era N8N</p></div>`;
+}
+
+// ---------------------------------------------------------------------------
+// Registration alert (fired immediately when a new subscription is added)
+// ---------------------------------------------------------------------------
+/**
+ * Send a Telegram notification that a new subscription was registered.
+ * Best-effort: returns quietly if the user hasn't enabled Telegram alerts, and
+ * callers should not let a failure here block the registration itself.
+ */
+export async function sendRegistrationAlert(
+  userId: string,
+  sub: Subscription
+): Promise<{ telegram: boolean }> {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    include: { settings: true },
+  });
+  const s = user?.settings;
+  if (!s || !s.telegramAlertsEnabled || !s.telegramBotToken || !s.telegramChatId) {
+    return { telegram: false };
+  }
+
+  const renewal = sub.renewalDate
+    ? `\nRenews: ${sub.renewalDate.toISOString().slice(0, 10)}`
+    : "";
+  const text =
+    `🆕 <b>New subscription registered</b>\n\n` +
+    `<b>${esc(sub.serviceName)}</b>${sub.department ? ` · ${esc(sub.department)}` : ""}\n` +
+    `Cost: ${formatMoney(Number(sub.monthlyCost), sub.currency)}/mo${renewal}`;
+
+  const r = await sendTelegram(decrypt(s.telegramBotToken), s.telegramChatId, text);
+  return { telegram: r.ok };
 }
 
 // ---------------------------------------------------------------------------

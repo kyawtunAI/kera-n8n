@@ -4,6 +4,7 @@ import { requireUserId, unauthorized, badRequest, parseDate } from "@/lib/api";
 import { subscriptionSchema } from "@/lib/validation";
 import { toSubDTO } from "@/lib/serialize";
 import { toMonthly, type Cycle } from "@/lib/money";
+import { sendRegistrationAlert } from "@/lib/alerts";
 
 export async function GET() {
   const userId = await requireUserId();
@@ -44,5 +45,13 @@ export async function POST(req: Request) {
       notes: d.notes || null,
     },
   });
+
+  // Best-effort Telegram alert — never block registration if it fails.
+  try {
+    await sendRegistrationAlert(userId, sub);
+  } catch {
+    // ignore: notification is optional
+  }
+
   return NextResponse.json({ subscription: toSubDTO(sub) }, { status: 201 });
 }
