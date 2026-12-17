@@ -6,7 +6,7 @@ and **registration** alerts over **Telegram** and **email** — powered by an **
 automation engine behind a **Next.js** backend.
 
 <p>
-  <a href="https://kera-n8n.vercel.app"><img alt="Live demo" src="https://img.shields.io/badge/Live_demo-kera--n8n.vercel.app-0070f3?style=for-the-badge"></a>
+  <a href="https://subcheckai.k-era.dev"><img alt="Live demo" src="https://img.shields.io/badge/Live_demo-subcheckai.k--era.dev-0070f3?style=for-the-badge"></a>
 </p>
 
 ![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs)
@@ -18,7 +18,7 @@ automation engine behind a **Next.js** backend.
 ![Vercel](https://img.shields.io/badge/Vercel-deployed-black?logo=vercel)
 ![Railway](https://img.shields.io/badge/Railway-n8n_host-0b0d0e?logo=railway&logoColor=white)
 
-> **🔗 Live:** <https://kera-n8n.vercel.app> · Status: **in production** (Vercel + Neon + n8n on Railway)
+> **🔗 Live:** <https://subcheckai.k-era.dev> · Status: **in production** (Vercel + Neon + n8n on Railway)
 
 ---
 
